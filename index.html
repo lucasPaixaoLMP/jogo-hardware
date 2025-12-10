@@ -22,7 +22,6 @@
             <div class="pieces-sidebar">
                 <h2>📦 Componentes</h2>
                 <div class="hint">💡 Arraste cada peça para seu local no gabinete</div>
-                <div class="hint2">⚠️ O jogo será reiniciado sempre que voce errar um componente!</div>
                 <div class="pieces-list">
                     <div class="piece" draggable="true" data-piece="psu">
                         <div class="piece-icon">🔌</div>
@@ -317,8 +316,36 @@
             setTimeout(() => {
                 msg.style.transition = 'opacity 0.5s';
                 msg.style.opacity = '0';
+            }, 600);
+
+            // 🔥 Reinicia o jogo após mostrar a mensagem
+            setTimeout(() => {
+                msg.remove();
                 resetGame();
-            },800);
+            }, 600);
+        }
+
+
+        function playSuccessSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            gainNode.gain.value = 0.1;
+            
+            oscillator.start();
+            
+            setTimeout(() => {
+                oscillator.frequency.value = 1000;
+            }, 100);
+            
+            setTimeout(() => {
+                oscillator.stop();
+            }, 200);
         }
 
         function resetGame() {
