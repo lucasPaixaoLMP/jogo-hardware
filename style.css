@@ -1,0 +1,511 @@
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 42px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .instructions {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 16px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .pieces-sidebar {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .pieces-sidebar h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .pieces-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .piece {
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid #ddd;
+            cursor: grab;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .piece:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            border-color: #667eea;
+        }
+
+        .piece.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .piece.placed {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+        }
+
+        .piece-icon {
+            font-size: 36px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .piece-info {
+            flex: 1;
+        }
+
+        .piece-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .piece-desc {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .pc-container {
+            background: rgba(0,0,0,0.8);
+            border-radius: 25px;
+            padding: 40px;
+            position: relative;
+            min-height: 800px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .pc-case {
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            background: linear-gradient(145deg, #1a1a1a, #2d2d2d);
+            border-radius: 20px;
+            padding: 50px 40px;
+            border: 4px solid #333;
+            box-shadow: 
+                inset 0 0 60px rgba(102, 126, 234, 0.1),
+                0 0 80px rgba(102, 126, 234, 0.3);
+        }
+
+        .pc-case::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 15px;
+            height: 15px;
+            background: #00ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .rgb-strip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, 
+                #ff0000 0%, #ff7f00 16%, #ffff00 33%, 
+                #00ff00 50%, #0000ff 66%, #8b00ff 83%, #ff0000 100%);
+            border-radius: 20px 20px 0 0;
+            animation: rainbow 3s linear infinite;
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .drop-zones {
+            position: relative;
+            width: 100%;
+            height: 600px;
+        }
+
+        .drop-zone {
+            background: rgba(255,255,255,0.05);
+            border: 3px dashed rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            position: absolute;
+            cursor: pointer;
+        }
+        
+        /* Placa-Mãe - Fundo ocupando quase tudo */
+        .drop-zone[data-accepts="motherboard"] {
+            width: 100%;
+            height: 100%;
+            left: 0%;
+            top: 0%;
+            background: rgba(100, 120, 180, 0.12);
+        }
+        
+        /* Processador - Centro-esquerda superior */
+        .drop-zone[data-accepts="cpu"] {
+            width: 22%;
+            height: 22%;
+            left: 40%;
+            top: 26%;
+            z-index: 1;
+        }
+        
+        /* Memória RAM - Direita superior */
+        .drop-zone[data-accepts="ram"] {
+            width: 15%;
+            height: 45%;
+            right: 20%;
+            top: 11%;
+            z-index: 2;
+        }
+        
+        /* Placa de Vídeo - Esquerda meio-inferior */
+        .drop-zone[data-accepts="gpu"] {
+            width: 40%;
+            height: 19%;
+            left: 12%;
+            top: 48%;
+            z-index: 2;
+        }
+        
+        /* HD/SSD - Direita inferior */
+        .drop-zone[data-accepts="hd"] {
+            width: 30%;
+            height: 30%;
+            right: 10%;
+            bottom: 10%;
+            z-index: 2;
+        }
+        
+        /* Fonte de Alimentação - Esquerda inferior */
+        .drop-zone[data-accepts="psu"] {
+            width: 30%;
+            height: 30%;
+            left: 12%;
+            bottom: 2%;
+            z-index: 2;
+        }
+        .drop-zone:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: scale(1.02);
+        }
+
+        .drop-zone.drag-over {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+            border-style: solid;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .drop-zone.filled {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: #4CAF50;
+            border-style: solid;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .zone-label {
+            color: rgba(255,255,255,0.7);
+            font-weight: bold;
+            font-size: 13px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .zone-placeholder {
+            font-size: 35px;
+            opacity: 0.4;
+        }
+
+        .zone-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: slideIn 0.5s;
+            width: 100%;
+            height: 100%;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+            /* ------------------------
+        TAMANHOS INDIVIDUAIS DAS IMAGENS
+        ------------------------ */
+
+        /* Placa-mãe */
+        .zone-content img.motherboard-img {
+            width: 800px;
+            height: auto;
+        }
+
+        /* CPU */
+        .zone-content img.cpu-img {
+            width: 170px;
+            height: auto;
+        }
+
+        /* RAM */
+        .zone-content img.ram-img {
+            width: 200px;
+            height: auto;
+        }
+
+        /* GPU */
+        .zone-content img.gpu-img {
+            width: 350px;
+            height: auto;
+        }
+
+        /* HD/SSD */
+        .zone-content img.hd-img {
+            width: 200px;
+            height: auto;
+        }
+
+        /* Fonte (PSU) */
+        .zone-content img.psu-img {
+            width: 250px;
+            height: auto;
+        } 
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .zone-content .piece-name {
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 25px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            transition: transform 0.5s;
+        }
+
+        .success-message.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .success-message h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .success-message p {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .hint {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid rgba(255, 193, 7, 0.5);
+            color: #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 1200px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .pieces-sidebar {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        .logo-indes{
+            width: 400px;
+            height: auto;
+        }
+
+        .topo{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hint {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid rgba(255, 193, 7, 0.5);
+            color: #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .hint2 {
+            background: rgba(246, 82, 82, 0.414);
+            border: 2px solid rgb(255, 0, 0);
+            color: #ff0000;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }

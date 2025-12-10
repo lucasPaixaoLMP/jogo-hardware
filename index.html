@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monte seu PC - Jogo Interativo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="topo">
+            <img class="logo-indes" src="./image.png" alt="">
+            <p class="instructions">Arraste as peças e solte diretamente nos locais corretos dentro do gabinete!</p>
+        </div>
+        
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress">0% Completo</div>
+        </div>
+
+        <div class="game-layout">
+            <div class="pieces-sidebar">
+                <h2>📦 Componentes</h2>
+                <div class="hint">💡 Arraste cada peça para seu local no gabinete</div>
+                <div class="hint2">⚠️ O jogo será reiniciado sempre que voce errar um componente!</div>
+                <div class="pieces-list">
+                    <div class="piece" draggable="true" data-piece="psu">
+                        <div class="piece-icon">🔌</div>
+                        <div class="piece-info">
+                            <div class="piece-name">Fonte de Alimentação</div>
+                            <div class="piece-desc">Fornece energia</div>
+                        </div>
+                    </div>
+                    <div class="piece" draggable="true" data-piece="motherboard">
+                        <div class="piece-icon">⚡</div>
+                        <div class="piece-info">
+                            <div class="piece-name">Placa-Mãe</div>
+                            <div class="piece-desc">Conecta tudo</div>
+                        </div>
+                    </div>
+                    <div class="piece" draggable="true" data-piece="cpu">
+                        <div class="piece-icon">🔲</div>
+                        <div class="piece-info">
+                            <div class="piece-name">Processador (CPU)</div>
+                            <div class="piece-desc">Cérebro do PC</div>
+                        </div>
+                    </div>
+                    <div class="piece" draggable="true" data-piece="ram">
+                        <div class="piece-icon">💾</div>
+                        <div class="piece-info">
+                            <div class="piece-name">Memória RAM</div>
+                            <div class="piece-desc">Memória rápida</div>
+                        </div>
+                    </div>
+                    <div class="piece" draggable="true" data-piece="gpu">
+                        <div class="piece-icon">🎮</div>
+                        <div class="piece-info">
+                            <div class="piece-name">Placa de Vídeo</div>
+                            <div class="piece-desc">Gráficos e jogos</div>
+                        </div>
+                    </div>
+                    <div class="piece" draggable="true" data-piece="hd">
+                        <div class="piece-icon">💿</div>
+                        <div class="piece-info">
+                            <div class="piece-name">HD/SSD</div>
+                            <div class="piece-desc">Armazenamento</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pc-container">
+                <div class="pc-case">
+                    <div class="rgb-strip"></div>
+                    <div class="drop-zones">
+                        <div class="drop-zone" data-accepts="motherboard">
+                            <div class="zone-label">
+                                <span class="zone-placeholder"></span>
+                                <span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="drop-zone" data-accepts="cpu">
+                            <div class="zone-label">
+                                <span class="zone-placeholder"></span>
+                                <span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="drop-zone" data-accepts="ram">
+                            <div class="zone-label">
+                                <span class="zone-placeholder"></span>
+                                <span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="drop-zone" data-accepts="gpu">
+                            <div class="zone-label">
+                                <span class="zone-placeholder"></span>
+                                <span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="drop-zone" data-accepts="hd">
+                            <div class="zone-label">
+                                <span class="zone-placeholder"></span>
+                                <span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="drop-zone" data-accepts="psu">
+                            <div class="zone-label">
+                                <span class="zone-placeholder"></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="reset-btn" onclick="resetGame()">🔄 Reiniciar Jogo</button>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="success-message" id="successMessage">
+        <h2>🎉 Parabéns!</h2>
+        <p>Você montou o computador perfeitamente!<br>Agora você conhece onde cada peça se encaixa.</p>
+        <button class="reset-btn" onclick="resetGame()">Jogar Novamente</button>
+    </div>
+
+    <script>
+        let draggedElement = null;
+        let placedPieces = 0;
+        const totalPieces = 6;
+
+        const pieces = document.querySelectorAll('.piece');
+        const dropZones = document.querySelectorAll('.drop-zone');
+
+        pieces.forEach(piece => {
+            piece.addEventListener('dragstart', handleDragStart);
+            piece.addEventListener('dragend', handleDragEnd);
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', handleDragOver);
+            zone.addEventListener('dragleave', handleDragLeave);
+            zone.addEventListener('drop', handleDrop);
+            zone.addEventListener('click', handleZoneClick);
+        });
+
+        function handleDragStart(e) {
+            if (this.classList.contains('placed')) {
+                e.preventDefault();
+                return;
+            }
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            if (!this.classList.contains('filled')) {
+                this.classList.add('drag-over');
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+
+            this.classList.remove('drag-over');
+
+            if (!draggedElement || this.classList.contains('filled')) {
+                return false;
+            }
+
+            const pieceType = draggedElement.getAttribute('data-piece');
+            const acceptedType = this.getAttribute('data-accepts');
+
+            if (pieceType === acceptedType) {
+                placePiece(this, draggedElement);
+            } else {
+                shakeElement(this);
+                showWrongMessage();
+            }
+
+            return false;
+        }
+
+        function handleZoneClick() {
+            if (this.classList.contains('filled')) return;
+            
+            this.style.animation = 'bounce 0.5s';
+            setTimeout(() => {
+                this.style.animation = '';
+            }, 500);
+        }
+
+        function placePiece(zone, piece) {
+            const pieceType = piece.getAttribute('data-piece');
+            
+            
+            // URLs de imagens reais dos componentes
+            const images = {
+                'psu': 'https://i.ibb.co/DHg6p1nd/fonte-removebg-preview.png',
+                'motherboard': 'https://i.ibb.co/7JhNF3mG/placa-m-e-removebg-preview.png',
+                'cpu': 'https://i.ibb.co/1Y2CbTFT/processador-removebg-preview.png',
+                'ram': 'https://i.ibb.co/JjRbbqCy/memoria-ram-removebg-preview.png',
+                'gpu': 'https://i.ibb.co/JWB4tfNw/placa-de-video-removebg-preview.png',
+                'hd': 'https://i.ibb.co/mF9H0qdF/ssd-removebg-preview.png'
+            };
+            
+            
+            zone.innerHTML = `
+                <div class="zone-content">
+                    <img src="${images[pieceType]}" 
+                        class="${pieceType}-img"
+                        alt="${pieceType}">
+                </div>
+            `;
+
+            
+            zone.classList.add('filled');
+            piece.classList.add('placed');
+            
+            playSuccessSound();
+            
+            placedPieces++;
+            updateProgress();
+            
+            if (placedPieces === totalPieces) {
+                setTimeout(showVictory, 800);
+            }
+        }
+
+        function updateProgress() {
+            const percentage = (placedPieces / totalPieces) * 100;
+            const progressBar = document.getElementById('progress');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = Math.round(percentage) + '% Completo';
+        }
+
+        function showVictory() {
+            document.getElementById('overlay').classList.add('show');
+            document.getElementById('successMessage').classList.add('show');
+            
+            for(let i = 0; i < 50; i++) {
+                setTimeout(() => createConfetti(), i * 30);
+            }
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'fixed';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.top = '-10px';
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+            confetti.style.background = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'][Math.floor(Math.random() * 5)];
+            confetti.style.opacity = '1';
+            confetti.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+            confetti.style.zIndex = '10000';
+            confetti.style.pointerEvents = 'none';
+            document.body.appendChild(confetti);
+            
+            let pos = -10;
+            const fall = setInterval(() => {
+                pos += 5;
+                confetti.style.top = pos + 'px';
+                confetti.style.opacity = 1 - (pos / window.innerHeight);
+                
+                if (pos > window.innerHeight) {
+                    clearInterval(fall);
+                    confetti.remove();
+                }
+            }, 20);
+        }
+
+        function shakeElement(element) {
+            element.style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                element.style.animation = '';
+            }, 500);
+        }
+
+        function showWrongMessage() {
+            const msg = document.createElement('div');
+            msg.textContent = '❌ Peça errada! O jogo será reiniciado.';
+            msg.style.position = 'fixed';
+            msg.style.top = '20px';
+            msg.style.left = '50%';
+            msg.style.transform = 'translateX(-50%)';
+            msg.style.background = '#f44336';
+            msg.style.color = 'white';
+            msg.style.padding = '15px 30px';
+            msg.style.borderRadius = '10px';
+            msg.style.zIndex = '10000';
+            msg.style.fontSize = '16px';
+            msg.style.fontWeight = 'bold';
+            document.body.appendChild(msg);
+
+            setTimeout(() => {
+                msg.style.transition = 'opacity 0.5s';
+                msg.style.opacity = '0';
+                resetGame();
+            },800);
+        }
+
+        function resetGame() {
+            placedPieces = 0;
+            updateProgress();
+            
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('successMessage').classList.remove('show');
+            
+            dropZones.forEach(zone => {
+                zone.classList.remove('filled');
+                const acceptedType = zone.getAttribute('data-accepts');
+                const labels = {
+                    'motherboard': '',
+                    'cpu': '',
+                    'ram': '',
+                    'gpu': '',
+                    'hd': '',
+                    'psu': ''
+                };
+                const icon = labels[acceptedType].split(' ')[0];
+                const text = labels[acceptedType].substring(labels[acceptedType].indexOf(' ') + 1);
+                zone.innerHTML = `
+                    <div class="zone-label">
+                        <span class="zone-placeholder">${icon}</span>
+                        <span>${text}</span>
+                    </div>
+                `;
+            });
+            
+            pieces.forEach(piece => {
+                piece.classList.remove('placed');
+            });
+        }
+    </script>
+</body>
+</html>
